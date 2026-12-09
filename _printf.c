@@ -1,11 +1,12 @@
 #include <stdarg.h>
 #include <unistd.h>
+#include <stdlib.h>
 #include "main.h"
 
 /**
  * _printf - recreates the printf function
  * @str: pointer to the first byte of the string
- * Return: number of characters printed or return -1 on an error
+ * Return: number of characters printed
  */
 int _printf(char *str, ...)
 {
@@ -35,7 +36,7 @@ int _printf(char *str, ...)
 			default:
 				write(STDERR_FILENO, "wrong specifier\n", 16);
 				va_end(list);
-				return (-1);
+				exit(1);
 			}
 		}
 		else
@@ -93,13 +94,21 @@ void _printf_putstr(va_list list, int *nb_of_bytes_printed_p)
 	char *letters;
 
 	letters = va_arg(list, char*);
-	len = 0;
-	while (letters[len] != '\0')
+	if (letters != NULL)
 	{
-		len++;
+		len = 0;
+		while (letters[len] != '\0')
+		{
+			len++;
+		}
+		write(STDOUT_FILENO, letters, len);
+		(*nb_of_bytes_printed_p) += len;
 	}
-	write(STDOUT_FILENO, letters, len);
-	(*nb_of_bytes_printed_p) += len;
+	else
+	{
+		write(STDOUT_FILENO, "(null)", 6);
+		(*nb_of_bytes_printed_p) += 6;
+	}
 }
 
 /**
