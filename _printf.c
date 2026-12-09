@@ -15,7 +15,6 @@ int _printf(char *str, ...)
 
 	nb_of_bytes_printed = 0;
 	va_start(list, str);
-
 	while (*str != '\0')
 	{
 		if (*str == '%')
@@ -33,9 +32,12 @@ int _printf(char *str, ...)
 			case 's':
 				_printf_putstr(list, &nb_of_bytes_printed);
 				break;
+			case '%':
+				write(STDOUT_FILENO, "%", sizeof(char));
+				nb_of_bytes_printed++;
+				break;
 			default:
 				write(STDERR_FILENO, "wrong specifier\n", 16);
-				va_end(list);
 				exit(1);
 			}
 		}
