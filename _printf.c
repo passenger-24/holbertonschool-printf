@@ -37,7 +37,7 @@ int _printf(char *str, ...)
 				nb_of_bytes_printed++;
 				break;
 			default:
-				write(STDERR_FILENO, "wrong specifier\n", 16);
+				va_end(list);
 				exit(1);
 			}
 		}
