@@ -36,6 +36,9 @@ int _printf(char *str, ...)
 				write(STDOUT_FILENO, "%", sizeof(char));
 				nb_of_bytes_printed++;
 				break;
+			case '\0':
+				va_end(list);
+				exit(1);
 			default:
 				write(STDOUT_FILENO, "%", sizeof(char));
 				write(STDOUT_FILENO, str, sizeof(char));
