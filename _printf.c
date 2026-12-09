@@ -37,8 +37,9 @@ int _printf(char *str, ...)
 				nb_of_bytes_printed++;
 				break;
 			default:
-				va_end(list);
-				exit(1);
+				write(STDOUT_FILENO, "%", sizeof(char));
+				write(STDOUT_FILENO, str, sizeof(char));
+                                nb_of_bytes_printed += 2;
 			}
 		}
 		else
@@ -73,16 +74,16 @@ void _printf_putchar(va_list list, int *nb_of_bytes_printed_p)
  */
 void _printf_putint(va_list list, int *nb_of_bytes_printed_p)
 {
-	int nb;
+	long nb;
 
-	nb = va_arg(list, int);
+	nb = (long) va_arg(list, int);
 	if (nb < 0)
 	{
 		write(STDOUT_FILENO, "-", sizeof(char));
 		(*nb_of_bytes_printed_p)++;
 		nb *= -1;
 	}
-	_printf_putint_printposnum(nb, nb_of_bytes_printed_p);
+	_printf_putint_printposnum((unsigned int) nb, nb_of_bytes_printed_p);
 }
 
 /**
@@ -118,10 +119,10 @@ void _printf_putstr(va_list list, int *nb_of_bytes_printed_p)
  * @nb: number to be printed
  * @nb_of_bytes_printed_p: pointer to number of bytes printed in _printf
  */
-void _printf_putint_printposnum(int nb, int *nb_of_bytes_printed_p)
+void _printf_putint_printposnum(unsigned int nb, int *nb_of_bytes_printed_p)
 {
 	char last_digit;
-	int big_digit;
+	unsigned int big_digit;
 
 	last_digit = (char) (nb % 10) + '0';
 	big_digit = nb / 10;
