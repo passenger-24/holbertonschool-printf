@@ -1,0 +1,123 @@
+#include <stdarg.h>
+#include <unistd.h>
+#include "main.h"
+
+/**
+ * _printf - recreates the printf function
+ * @str: pointer to the first byte of the string
+ * Return: number of characters printed or return -1 on an error
+ */
+int _printf(char *str, ...)
+{
+	int nb_of_bytes_printed;
+	va_list list;
+
+	nb_of_bytes_printed = 0;
+	va_start(list, str);
+
+	while (*str != '\0')
+	{
+		if (*str == '%')
+		{
+			str++;
+			switch (*str)
+			{
+			case 'c':
+				_printf_putchar(list, &nb_of_bytes_printed);
+				break;
+			case 'd':
+			case 'i':
+				_printf_putint(list, &nb_of_bytes_printed);
+				break;
+			case 's':
+				_printf_putstr(list, &nb_of_bytes_printed);
+				break;
+			default:
+				write(STDERR_FILENO, "wrong specifier\n", 16);
+				va_end(list);
+				return (-1);
+			}
+		}
+		else
+		{
+			write(STDOUT_FILENO, str, sizeof(char));
+			nb_of_bytes_printed++;
+		}
+		str++;
+	}
+	va_end(list);
+	return (nb_of_bytes_printed);
+}
+
+/**
+ * _printf_putchar - takes the next arg and prints it as a character
+ * @list: list of variadic arg from _printf
+ * @nb_of_bytes_printed_p: pointer to number of bytes printed in _printf
+ */
+void _printf_putchar(va_list list, int *nb_of_bytes_printed_p)
+{
+	char letter;
+
+	letter = (char) va_arg(list, int);
+	write(STDOUT_FILENO, &letter, sizeof(char));
+	(*nb_of_bytes_printed_p)++;
+}
+
+/**
+ * _printf_putint - takes the next arg and prints it as an int
+ * @list: list of variadic arg from _printf
+ * @nb_of_bytes_printed_p: pointer to number of bytes printed in _printf
+ */
+void _printf_putint(va_list list, int *nb_of_bytes_printed_p)
+{
+	int nb;
+
+	nb = va_arg(list, int);
+	if (nb < 0)
+	{
+		write(STDOUT_FILENO, "-", sizeof(char));
+		(*nb_of_bytes_printed_p)++;
+		nb *= -1;
+	}
+	_printf_putint_printposnum(nb, nb_of_bytes_printed_p);
+}
+
+/**
+ * _printf_putstr - takes the next arg and prints it as a string
+ * @list: list of variadic arg from _printf
+ * @nb_of_bytes_printed_p: pointer to number of bytes printed in _printf
+ */
+void _printf_putstr(va_list list, int *nb_of_bytes_printed_p)
+{
+	int len;
+	char *letters;
+
+	letters = va_arg(list, char*);
+	len = 0;
+	while (letters[len] != '\0')
+	{
+		len++;
+	}
+	write(STDOUT_FILENO, letters, len);
+	(*nb_of_bytes_printed_p) += len;
+}
+
+/**
+ * _printf_putint_printposnum - prints positive number
+ * @nb: number to be printed
+ * @nb_of_bytes_printed_p: pointer to number of bytes printed in _printf
+ */
+void _printf_putint_printposnum(int nb, int *nb_of_bytes_printed_p)
+{
+	char last_digit;
+	int big_digit;
+
+	last_digit = (char) (nb % 10) + '0';
+	big_digit = nb / 10;
+	if (big_digit != 0)
+	{
+		_printf_putint_printposnum(big_digit, nb_of_bytes_printed_p);
+	}
+	write(STDOUT_FILENO, &last_digit, sizeof(char));
+	(*nb_of_bytes_printed_p)++;
+}
