@@ -1,11 +1,12 @@
 #include <stdarg.h>
 #include <unistd.h>
+#include <stdlib.h>
 #include "main.h"
 
 /**
  * _printf - recreates the printf function
  * @str: pointer to the first byte of the string
- * Return: number of characters printed or return -1 on an error
+ * Return: number of characters printed
  */
 int _printf(char *str, ...)
 {
@@ -14,7 +15,6 @@ int _printf(char *str, ...)
 
 	nb_of_bytes_printed = 0;
 	va_start(list, str);
-
 	while (*str != '\0')
 	{
 		if (*str == '%')
@@ -32,10 +32,17 @@ int _printf(char *str, ...)
 			case 's':
 				_printf_putstr(list, &nb_of_bytes_printed);
 				break;
-			default:
-				write(STDERR_FILENO, "wrong specifier\n", 16);
+			case '%':
+				write(STDOUT_FILENO, "%", sizeof(char));
+				nb_of_bytes_printed++;
+				break;
+			case '\0':
 				va_end(list);
-				return (-1);
+				exit(1);
+			default:
+				write(STDOUT_FILENO, "%", sizeof(char));
+				write(STDOUT_FILENO, str, sizeof(char));
+                                nb_of_bytes_printed += 2;
 			}
 		}
 		else
@@ -70,16 +77,16 @@ void _printf_putchar(va_list list, int *nb_of_bytes_printed_p)
  */
 void _printf_putint(va_list list, int *nb_of_bytes_printed_p)
 {
-	int nb;
+	long nb;
 
-	nb = va_arg(list, int);
+	nb = (long) va_arg(list, int);
 	if (nb < 0)
 	{
 		write(STDOUT_FILENO, "-", sizeof(char));
 		(*nb_of_bytes_printed_p)++;
 		nb *= -1;
 	}
-	_printf_putint_printposnum(nb, nb_of_bytes_printed_p);
+	_printf_putint_printposnum((unsigned int) nb, nb_of_bytes_printed_p);
 }
 
 /**
@@ -93,13 +100,21 @@ void _printf_putstr(va_list list, int *nb_of_bytes_printed_p)
 	char *letters;
 
 	letters = va_arg(list, char*);
-	len = 0;
-	while (letters[len] != '\0')
+	if (letters != NULL)
 	{
-		len++;
+		len = 0;
+		while (letters[len] != '\0')
+		{
+			len++;
+		}
+		write(STDOUT_FILENO, letters, len);
+		(*nb_of_bytes_printed_p) += len;
 	}
-	write(STDOUT_FILENO, letters, len);
-	(*nb_of_bytes_printed_p) += len;
+	else
+	{
+		write(STDOUT_FILENO, "(null)", 6);
+		(*nb_of_bytes_printed_p) += 6;
+	}
 }
 
 /**
@@ -107,10 +122,10 @@ void _printf_putstr(va_list list, int *nb_of_bytes_printed_p)
  * @nb: number to be printed
  * @nb_of_bytes_printed_p: pointer to number of bytes printed in _printf
  */
-void _printf_putint_printposnum(int nb, int *nb_of_bytes_printed_p)
+void _printf_putint_printposnum(unsigned int nb, int *nb_of_bytes_printed_p)
 {
 	char last_digit;
-	int big_digit;
+	unsigned int big_digit;
 
 	last_digit = (char) (nb % 10) + '0';
 	big_digit = nb / 10;
