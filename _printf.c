@@ -136,4 +136,3 @@ void _printf_putint_printposnum(unsigned int nb, int *nb_of_bytes_printed_p)
 	write(STDOUT_FILENO, &last_digit, sizeof(char));
 	(*nb_of_bytes_printed_p)++;
 }
-
